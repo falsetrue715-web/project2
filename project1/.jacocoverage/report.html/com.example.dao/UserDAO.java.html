@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../.resources/report.gif" type="image/gif"/><title>UserDAO.java</title><link rel="stylesheet" href="../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../.sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JaCoCoverage analysis of project &quot;project1&quot; (powered by JaCoCo from EclEmma)</a> &gt; <a href="index.source.html" class="el_package">com.example.dao</a> &gt; <span class="el_source">UserDAO.java</span></div><h1>UserDAO.java</h1><pre class="source lang-java linenums">package com.example.dao;
+
+import com.example.model.User;
+import com.example.util.HibernateUtil;
+import org.hibernate.Session;
+import org.hibernate.Transaction;
+import org.hibernate.Query;
+import java.util.List;
+
+<span class="fc" id="L10">public class UserDAO {</span>
+
+    // Method to save a User
+    public boolean saveUser(User user) {
+<span class="fc" id="L14">        Transaction transaction = null;</span>
+<span class="fc" id="L15">        Session session = HibernateUtil.getSessionFactory().openSession();</span>
+        try {
+<span class="fc" id="L17">            transaction = session.beginTransaction();</span>
+<span class="fc" id="L18">            session.save(user);</span>
+<span class="fc" id="L19">            transaction.commit();</span>
+<span class="fc" id="L20">        } catch (Exception e) {</span>
+<span class="fc" id="L21">            e.printStackTrace();</span>
+<span class="fc" id="L22">        }</span>
+<span class="fc" id="L23">        return true;</span>
+    }
+
+    // Method to update a User
+    public void updateUser(User user) {
+<span class="fc" id="L28">        Transaction transaction = null;</span>
+<span class="fc" id="L29">        Session session = HibernateUtil.getSessionFactory().openSession();</span>
+        try {
+<span class="fc" id="L31">            transaction = session.beginTransaction();</span>
+<span class="fc" id="L32">            session.update(user);</span>
+<span class="fc" id="L33">            transaction.commit();</span>
+<span class="fc" id="L34">        } catch (Exception e) {</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">            if (transaction != null) {</span>
+<span class="fc" id="L36">                transaction.rollback();</span>
+            }
+<span class="fc" id="L38">            e.printStackTrace();</span>
+<span class="fc" id="L39">        }</span>
+        
+<span class="fc" id="L41">        session.close();</span>
+<span class="fc" id="L42">    }</span>
+
+    // Method to delete a User
+    public void deleteUser(Integer userId) {
+<span class="fc" id="L46">        Transaction transaction = null;</span>
+<span class="fc" id="L47">        Session session = HibernateUtil.getSessionFactory().openSession();</span>
+        try {
+<span class="fc" id="L49">            transaction = session.beginTransaction();</span>
+<span class="fc" id="L50">            User user = (User) session.get(User.class, userId);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">            if (user != null) {</span>
+<span class="fc" id="L52">                session.delete(user);</span>
+            }
+<span class="fc" id="L54">            transaction.commit();</span>
+<span class="fc" id="L55">        } catch (Exception e) {</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">            if (transaction != null) {</span>
+<span class="fc" id="L57">                transaction.rollback();</span>
+            }
+<span class="fc" id="L59">            e.printStackTrace();</span>
+<span class="fc" id="L60">        }</span>
+        
+<span class="fc" id="L62">        session.close();</span>
+<span class="fc" id="L63">    }</span>
+
+    // Method to get a User by ID
+    public User getUserById(Integer userId) {
+<span class="fc" id="L67">        User user = null;</span>
+<span class="fc" id="L68">        Session session = HibernateUtil.getSessionFactory().openSession();</span>
+        try {
+<span class="fc" id="L70">            user = (User) session.get(User.class, userId);</span>
+<span class="fc" id="L71">        } catch (Exception e) {</span>
+<span class="fc" id="L72">            e.printStackTrace();</span>
+<span class="fc" id="L73">        }</span>
+        
+<span class="fc" id="L75">        session.close();</span>
+            
+<span class="fc" id="L77">        return user;</span>
+    }
+    
+    public User getUserByUsername(String username) {
+<span class="fc" id="L81">        User user = null;</span>
+<span class="fc" id="L82">        Session session = HibernateUtil.getSessionFactory().openSession();</span>
+        
+        try {
+<span class="fc" id="L85">            Query qu = session.createQuery(&quot;FROM User u WHERE u.username = :username&quot;);</span>
+<span class="fc" id="L86">            qu.setParameter(&quot;username&quot;, username);</span>
+<span class="fc" id="L87">            user = (User) qu.uniqueResult();</span>
+<span class="fc" id="L88">        } catch (Exception e) {</span>
+<span class="fc" id="L89">            e.printStackTrace();</span>
+<span class="fc" id="L90">        }</span>
+        
+<span class="fc" id="L92">        session.close();</span>
+        
+<span class="fc" id="L94">        return user;</span>
+    }
+
+    // Method to get all Users
+    @SuppressWarnings(&quot;unchecked&quot;)
+    public List&lt;User&gt; getAllUsers() {
+<span class="fc" id="L100">        List&lt;User&gt; users = null;</span>
+<span class="fc" id="L101">        Session session = HibernateUtil.getSessionFactory().openSession();</span>
+        try {
+<span class="fc" id="L103">            Query query = session.createQuery(&quot;FROM User&quot;);</span>
+<span class="fc" id="L104">            users = query.list();</span>
+<span class="fc" id="L105">        } catch (Exception e) {</span>
+<span class="fc" id="L106">            e.printStackTrace();</span>
+<span class="fc" id="L107">        }</span>
+<span class="fc" id="L108">        session.close();</span>
+<span class="fc" id="L109">        return users;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.5.201505241946</span></div></body></html>

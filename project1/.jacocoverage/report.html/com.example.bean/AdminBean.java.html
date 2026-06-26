@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../.resources/report.gif" type="image/gif"/><title>AdminBean.java</title><link rel="stylesheet" href="../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../.sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JaCoCoverage analysis of project &quot;project1&quot; (powered by JaCoCo from EclEmma)</a> &gt; <a href="index.source.html" class="el_package">com.example.bean</a> &gt; <span class="el_source">AdminBean.java</span></div><h1>AdminBean.java</h1><pre class="source lang-java linenums">package com.example.bean;
+
+import com.example.dao.BookDAO;
+import com.example.dao.GenreDAO;
+import com.example.model.Genre;
+import com.example.model.Book;
+import javax.annotation.PostConstruct;
+import javax.faces.bean.ManagedBean;
+import javax.faces.bean.ViewScoped;
+import javax.servlet.http.Part;
+import java.io.Serializable;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.util.ArrayList;
+import java.util.List;
+
+@ManagedBean
+@ViewScoped
+<span class="fc" id="L20">public class AdminBean implements Serializable {</span>
+
+    private static final long serialVersionUID = 1L;
+    private int idBooks;
+    private String title;
+    private String author;
+    private Integer yearOfPublication;
+    private int id_genre;
+    private String name_genre;
+    private String synopsis;
+    private Part coverImagePart;
+    private List&lt;Book&gt; bookList;
+    private List&lt;Genre&gt; genreList;
+<span class="fc" id="L33">    private BookDAO bookDAO = new BookDAO();</span>
+<span class="fc" id="L34">    private GenreDAO genreDAO = new GenreDAO();</span>
+    private Connection connection;
+    private String searchKeyword;
+    private List&lt;Book&gt; filteredBookList;
+
+    @PostConstruct
+    public void init() {
+<span class="fc" id="L41">        bookList = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L42">        genreList = new ArrayList&lt;&gt;();</span>
+        //refreshBookList();
+<span class="fc" id="L44">        loadGenres();</span>
+<span class="fc" id="L45">        loadBooks();</span>
+<span class="fc" id="L46">        filteredBookList = new ArrayList&lt;&gt;(bookList);</span>
+<span class="fc" id="L47">    }</span>
+
+    public String getSearchKeyword() {
+<span class="fc" id="L50">        return searchKeyword;</span>
+    }
+
+    public void setSearchKeyword(String searchKeyword) {
+<span class="fc" id="L54">        this.searchKeyword = searchKeyword;</span>
+<span class="fc" id="L55">        filterBooks();</span>
+<span class="fc" id="L56">    }</span>
+
+    public void filterBooks() {
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (bookList == null) {</span>
+<span class="fc" id="L60">            bookList = new ArrayList&lt;&gt;(); // Avoid NPE by initializing if null</span>
+        }
+
+<span class="fc bfc" id="L63" title="All 4 branches covered.">        if (searchKeyword == null || searchKeyword.isEmpty()) {</span>
+<span class="fc" id="L64">            filteredBookList = new ArrayList&lt;&gt;(bookList); </span>
+        } else {
+<span class="fc" id="L66">            filteredBookList = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">            for (Book book : bookList) {</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">                if (book.getTitle().toLowerCase().contains(searchKeyword.toLowerCase())) {</span>
+<span class="fc" id="L69">                    filteredBookList.add(book); </span>
+                }
+<span class="fc" id="L71">            }</span>
+        }
+<span class="fc" id="L73">    }</span>
+
+    public List&lt;Book&gt; getBookList() {
+<span class="nc" id="L76">        return filteredBookList; </span>
+    }
+
+    public void loadBooks() {
+<span class="fc" id="L80">        this.bookList = bookDAO.getAllBooks();</span>
+<span class="fc" id="L81">        filteredBookList = new ArrayList&lt;&gt;(bookList); </span>
+<span class="fc" id="L82">    }</span>
+
+    // Add a new book to the database
+    public void addBook() {
+<span class="fc" id="L86">        Genre genre = genreDAO.getGenreById(id_genre);</span>
+<span class="fc" id="L87">        Book newBook = new Book(title, author, yearOfPublication, synopsis);</span>
+<span class="fc" id="L88">        newBook.setGenre(genre);</span>
+
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        if (coverImagePart != null) {</span>
+<span class="fc" id="L91">            String imagePath = saveCoverImage(coverImagePart);</span>
+<span class="fc" id="L92">            newBook.setCoverImagePath(imagePath); </span>
+        }
+
+<span class="fc" id="L95">        bookDAO.saveBook(newBook);</span>
+<span class="fc" id="L96">        loadBooks(); </span>
+<span class="fc" id="L97">    }</span>
+
+    private String saveCoverImage(Part imagePart) {
+<span class="fc" id="L100">        return &quot;&quot;; </span>
+    }
+
+    public void loadGenres() {
+<span class="fc" id="L104">        genreList = genreDAO.getAllGenres();</span>
+<span class="fc" id="L105">    }</span>
+
+  // Delete a book from the database
+  public void refreshBookList() {
+<span class="fc" id="L109"> this.bookList = bookDAO.getAllBooks();</span>
+<span class="fc" id="L110">}</span>
+   public void deleteBook(int idBooks) {
+<span class="fc" id="L112">    System.out.println(&quot;Attempting to delete book with ID: &quot; + idBooks);</span>
+<span class="fc" id="L113">    Book bookToDelete = bookDAO.getBookById(idBooks); </span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">    if (bookToDelete != null) {</span>
+<span class="fc" id="L115">        bookDAO.deleteBook(idBooks);</span>
+<span class="fc" id="L116">        refreshBookList();</span>
+<span class="fc" id="L117">        System.out.println(&quot;Book deleted successfully.&quot;);</span>
+    } else {
+<span class="fc" id="L119">        System.out.println(&quot;No book found with ID: &quot; + idBooks);</span>
+    }
+<span class="fc" id="L121">}</span>
+
+
+    // Getters and setters
+    public String getTitle() {
+<span class="fc" id="L126">        return title;</span>
+    }
+
+    public void setTitle(String title) {
+<span class="fc" id="L130">        this.title = title;</span>
+<span class="fc" id="L131">    }</span>
+
+    public String getAuthor() {
+<span class="fc" id="L134">        return author;</span>
+    }
+
+    public void setAuthor(String author) {
+<span class="fc" id="L138">        this.author = author;</span>
+<span class="fc" id="L139">    }</span>
+
+    public Integer getYearOfPublication() {
+<span class="fc" id="L142">        return yearOfPublication;</span>
+    }
+
+    public void setYearOfPublication(Integer yearOfPublication) {
+<span class="fc" id="L146">        this.yearOfPublication = yearOfPublication;</span>
+<span class="fc" id="L147">    }</span>
+
+    public int getGenre() {
+<span class="fc" id="L150">        return id_genre;</span>
+    }
+
+    public void setGenre(int genre) {
+<span class="fc" id="L154">        this.id_genre = genre;</span>
+<span class="fc" id="L155">    }</span>
+
+    public String getNameGenre() {
+<span class="fc" id="L158">        return name_genre;</span>
+    }
+
+    public void setNameGenre(String name_genre) {
+<span class="fc" id="L162">        this.name_genre = name_genre;</span>
+<span class="fc" id="L163">    }</span>
+
+    public String getSynopsis() {
+<span class="fc" id="L166">        return synopsis;</span>
+    }
+
+    public void setSynopsis(String synopsis) {
+<span class="fc" id="L170">        this.synopsis = synopsis;</span>
+<span class="fc" id="L171">    }</span>
+
+    public Part getCoverImagePart() {
+<span class="fc" id="L174">        return coverImagePart;</span>
+    }
+
+    public void setCoverImagePart(Part coverImagePart) {
+<span class="fc" id="L178">        this.coverImagePart = coverImagePart;</span>
+<span class="fc" id="L179">    }</span>
+
+    public List&lt;Genre&gt; getGenreList() {
+<span class="fc" id="L182">        return genreList;</span>
+    }
+
+    public void setGenreList(List&lt;Genre&gt; genreList) {
+<span class="fc" id="L186">        this.genreList = genreList;</span>
+<span class="fc" id="L187">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.5.201505241946</span></div></body></html>

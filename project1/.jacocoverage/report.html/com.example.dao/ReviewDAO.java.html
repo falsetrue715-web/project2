@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../.resources/report.gif" type="image/gif"/><title>ReviewDAO.java</title><link rel="stylesheet" href="../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../.sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JaCoCoverage analysis of project &quot;project1&quot; (powered by JaCoCo from EclEmma)</a> &gt; <a href="index.source.html" class="el_package">com.example.dao</a> &gt; <span class="el_source">ReviewDAO.java</span></div><h1>ReviewDAO.java</h1><pre class="source lang-java linenums">package com.example.dao;
+
+import com.example.model.Review;
+import org.hibernate.Session;
+import org.hibernate.Transaction;
+import org.hibernate.Query;
+import com.example.util.HibernateUtil;
+import java.util.List;
+
+<span class="fc" id="L10">public class ReviewDAO {</span>
+
+    public void saveReview(Review review) {
+<span class="fc" id="L13">        Transaction transaction = null;</span>
+<span class="fc" id="L14">        Session session = null;</span>
+        try {
+<span class="fc" id="L16">            session = HibernateUtil.getSessionFactory().openSession();</span>
+<span class="fc" id="L17">            transaction = session.beginTransaction();</span>
+<span class="fc" id="L18">            session.save(review);</span>
+<span class="fc" id="L19">            transaction.commit();</span>
+<span class="fc" id="L20">        } catch (Exception e) {</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">            if (transaction != null) {</span>
+<span class="fc" id="L22">                transaction.rollback();</span>
+            }
+<span class="fc" id="L24">            e.printStackTrace();</span>
+<span class="fc" id="L25">        }</span>
+        
+<span class="fc" id="L27">        session.close();</span>
+<span class="fc" id="L28">    }</span>
+
+    public Review getReviewById(int reviewId) {
+<span class="fc" id="L31">        Session session = null;</span>
+<span class="fc" id="L32">        Review review = null;</span>
+        try {
+<span class="fc" id="L34">            session = HibernateUtil.getSessionFactory().openSession();</span>
+<span class="fc" id="L35">            Query qu = session.createQuery(&quot;from Review r WHERE r.idReview = :reviewId&quot;).setParameter(&quot;reviewId&quot;, reviewId);</span>
+<span class="fc" id="L36">            review = (Review) qu.uniqueResult();</span>
+<span class="fc" id="L37">        } catch (Exception e) {</span>
+<span class="fc" id="L38">            e.printStackTrace();</span>
+<span class="fc" id="L39">        }</span>
+        
+<span class="fc" id="L41">        session.close();</span>
+<span class="fc" id="L42">        return review;</span>
+    }
+
+    @SuppressWarnings(&quot;unchecked&quot;)
+    public List&lt;Review&gt; getReviews(int bookId) {
+<span class="fc" id="L47">        Session session = null;</span>
+<span class="fc" id="L48">        List&lt;Review&gt; reviews = null;</span>
+        try {
+<span class="fc" id="L50">            session = HibernateUtil.getSessionFactory().openSession();</span>
+<span class="fc" id="L51">            reviews = session.createQuery(&quot;from Review r WHERE r.book.idBooks = :bookId&quot;).setParameter(&quot;bookId&quot;, bookId).list();</span>
+<span class="fc" id="L52">        } catch (Exception e) {</span>
+<span class="fc" id="L53">            e.printStackTrace();</span>
+<span class="fc" id="L54">        }</span>
+        
+<span class="fc" id="L56">        session.close();</span>
+<span class="fc" id="L57">        return reviews;</span>
+    }
+
+    public void updateReview(Review review) {
+<span class="fc" id="L61">        Transaction transaction = null;</span>
+<span class="fc" id="L62">        Session session = null;</span>
+        try {
+<span class="fc" id="L64">            session = HibernateUtil.getSessionFactory().openSession();</span>
+<span class="fc" id="L65">            transaction = session.beginTransaction();</span>
+<span class="fc" id="L66">            session.update(review);</span>
+<span class="fc" id="L67">            transaction.commit();</span>
+<span class="fc" id="L68">        } catch (Exception e) {</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            if (transaction != null) {</span>
+<span class="fc" id="L70">                transaction.rollback();</span>
+            }
+<span class="fc" id="L72">            e.printStackTrace();</span>
+<span class="fc" id="L73">        }</span>
+        
+<span class="fc" id="L75">        session.close();</span>
+<span class="fc" id="L76">    }</span>
+   // Delete review by ID method
+    public void deleteReviewById(int reviewId) {
+<span class="fc" id="L79">        Transaction transaction = null;</span>
+<span class="fc" id="L80">        Session session = null;</span>
+        try {
+<span class="fc" id="L82">            session = HibernateUtil.getSessionFactory().openSession();</span>
+<span class="fc" id="L83">            transaction = session.beginTransaction();</span>
+            
+            // Fetch the review object to be deleted
+<span class="fc" id="L86">            Review review = (Review) session.get(Review.class, reviewId);</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">            if (review != null) {</span>
+                // Delete the review if it exists
+<span class="fc" id="L89">                session.delete(review);</span>
+<span class="fc" id="L90">                transaction.commit();</span>
+            } else {
+<span class="fc" id="L92">                System.out.println(&quot;Review not found with ID: &quot; + reviewId);</span>
+            }
+<span class="fc" id="L94">        } catch (Exception e) {</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">            if (transaction != null) {</span>
+<span class="fc" id="L96">                transaction.rollback();</span>
+            }
+<span class="fc" id="L98">            e.printStackTrace();</span>
+<span class="fc" id="L99">        } </span>
+        
+<span class="fc" id="L101">        session.close();</span>
+<span class="fc" id="L102">    }</span>
+
+
+    public void addReview(Review newReview) {
+<span class="fc" id="L106">        Transaction transaction = null;</span>
+<span class="fc" id="L107">        Session session = null;</span>
+        try {
+<span class="fc" id="L109">            session = HibernateUtil.getSessionFactory().openSession();</span>
+<span class="fc" id="L110">            transaction = session.beginTransaction();</span>
+<span class="fc" id="L111">            session.save(newReview);</span>
+<span class="fc" id="L112">            transaction.commit();</span>
+<span class="fc" id="L113">        } catch (Exception e) {</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">            if (transaction != null) {</span>
+<span class="fc" id="L115">                transaction.rollback();</span>
+            }
+<span class="fc" id="L117">            e.printStackTrace();</span>
+<span class="fc" id="L118">        }</span>
+        
+<span class="fc" id="L120">        session.close();</span>
+<span class="fc" id="L121">    }</span>
+
+    @SuppressWarnings(&quot;unchecked&quot;)
+    public List&lt;Review&gt; getAllReviews() {
+<span class="fc" id="L125">        Session session = null;</span>
+<span class="fc" id="L126">        List&lt;Review&gt; reviews = null;</span>
+        try {
+<span class="fc" id="L128">            session = HibernateUtil.getSessionFactory().openSession();</span>
+<span class="fc" id="L129">            reviews = session.createQuery(&quot;from Review&quot;).list();</span>
+<span class="fc" id="L130">        } catch (Exception e) {</span>
+<span class="fc" id="L131">            e.printStackTrace();</span>
+<span class="fc" id="L132">        }</span>
+        
+<span class="fc" id="L134">        session.close();</span>
+<span class="fc" id="L135">        return reviews;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.5.201505241946</span></div></body></html>
